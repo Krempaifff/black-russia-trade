@@ -73,7 +73,8 @@ const SEED=[
 const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number(n)||0)+' ₽';
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state=(()=>{try{const s=JSON.parse(localStorage.getItem('br-trade-desk-v1'));if(s&&Array.isArray(s.items)&&Array.isArray(s.trades))return s}catch{}return{items:SEED.map((x,i)=>({...x,targetBuy:0,targetSell:0,note:'',server:'',created:i})),trades:[],server:'Мой сервер'}})();
-const seedPhotos=Object.fromEntries(SEED.filter(x=>x.photo).map(x=>[x.wikiId,x.photo]));state.items.forEach(i=>{if(!i.photo&&seedPhotos[i.wikiId])i.photo=seedPhotos[i.wikiId]});\nlet activePage='overview',toastTimer;
+if(state.items.length===0&&state.trades.length===0)state.items=SEED.map((x,i)=>({...x,targetBuy:0,targetSell:0,note:'',server:'',created:i}));const seedPhotos=Object.fromEntries(SEED.filter(x=>x.photo).map(x=>[x.wikiId,x.photo]));state.items.forEach(i=>{if(!i.photo&&seedPhotos[i.wikiId])i.photo=seedPhotos[i.wikiId]});
+let activePage='overview',toastTimer;
 function save(){try{localStorage.setItem('br-trade-desk-v1',JSON.stringify(state));}catch(e){showToast('Не удалось сохранить. Проверь настройки браузера.')}render()}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
 function setPage(page){activePage=page;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));['overview','catalog','trades'].forEach(p=>document.getElementById(p+'Page').hidden=p!==page);document.getElementById('crumb').textContent=page==='overview'?'Обзор':page==='catalog'?'Каталог':'Сделки';window.scrollTo({top:0,behavior:'smooth'});render()}
@@ -112,6 +113,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.
 </script>
 </body>
 </html>
+
 
 
 
